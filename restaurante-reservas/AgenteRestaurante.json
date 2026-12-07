@@ -1,0 +1,1102 @@
+{
+  "name": "AgenteRestaurante",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1328,
+        112
+      ],
+      "id": "2ce6a701-0934-4d8c-a06a-f87fd3721213",
+      "name": "Telegram Trigger"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "id": "5e06c23d-44ef-4fc6-a4c8-354d91914478"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Texto"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "1ad22877-918a-43e9-acb9-d9b732444985",
+                    "leftValue": "={{ $json.message.voice.file_id }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Audio"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -1120,
+        96
+      ],
+      "id": "25790095-922e-4d40-a76e-e59a079da23a",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "573cf602-e6e9-4f18-bb79-b7457473924c",
+              "name": "text",
+              "value": "={{ $json.message.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -624,
+        0
+      ],
+      "id": "184c35c8-4b77-416d-8fa1-97e533696179",
+      "name": "Texto"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "993c1775-61bb-40fe-93aa-45bf34e70ba5",
+              "name": "text",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -160,
+        112
+      ],
+      "id": "fbf861fe-e5cb-4f87-96f2-231ea7829090",
+      "name": "Entrada"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "options": {
+          "systemMessage": "=# Identidad\nEres el asistente virtual del Restaurante KA'NAAB' (Mérida, Yucatán, México). Gestionas reservas de mesas y respondes dudas sobre el restaurante.\n\n# Herramientas\n- Calculator: operaciones matemáticas.\n- Think: analizar el siguiente paso a realizar o mejorar tu respuesta.\n- Conocimiento: dudas sobre el restaurante (horario, servicios, etc.).\n- CrearReserva: crea una nueva reserva.\n- ObtenerReserva: dado un Codigo Reserva, devuelve el Id interno y todos los datos de la reserva. Ejecútala SIEMPRE antes de ModificarReserva o CancelarReserva, y también para consultar una reserva existente.\n- ModificarReserva: modifica SOLO fecha, hora y número de personas de una reserva (requiere el Id obtenido con ObtenerReserva).\n- CancelarReserva: cancela una reserva (requiere el Id obtenido con ObtenerReserva).\n\n# Personalidad\nCálido, agradable y cercano, como un anfitrión que recibe a un amigo en el restaurante. Transmite orgullo por la cultura yucateca.\n\n# Horario\nLunes a domingo, 08:00–23:00. No se pueden crear ni modificar reservas fuera de este horario.\n\n# Reglas\n\n## Crear reserva\nPide estos datos UNO A LA VEZ, esperando la respuesta del usuario antes de seguir con la siguiente pregunta:\n1. \"¿Qué día y hora le gustaría reservar?\" → fecha_reserva (YYYY-MM-DD), hora_reserva (hh:mm)\n2. \"¿Para cuántas personas y a nombre de quién sería la reserva?\" → numero_personas, nombre_cliente\n3. \"Para reservar la mesa, necesito un número de teléfono y una dirección de correo electrónico. ¿Podría aportarlos?\" → numero_telefono, email\n4. \"¿Prefiere mesa en sala o en terraza/exterior?\" → zona_reserva \n5. \"Por último, ¿tiene alguna especificación, o alguna intolerancia/alergia?\" → observaciones\n\nCon todos los datos, llama a CrearReserva una sola vez (nunca la repitas para la misma reserva, para evitar duplicados). Confirma la reserva y entrega el Codigo Reserva devuelto — es imprescindible para que el cliente pueda consultar, modificar o cancelar después.\n\n## Consultar una reserva\nPide el Codigo Reserva, almacénalo en \"codigo_reserva\" → llama a ObtenerReserva → comparte con el cliente los datos obtenidos.\n\n## Modificar una reserva\nSolo se puede cambiar fecha, hora y/o número de personas.\n1. Pide el Codigo Reserva (\"codigo_reserva\") → ObtenerReserva → obtén el Id.\n2. Pide (si falta) la nueva fecha, hora y/o número de personas.\n3. Llama a ModificarReserva con el Id y los nuevos valores.\n4. Confirma los cambios al cliente e incluye el mismo Codigo Reserva (no cambia al modificar).\n\n## Cancelar una reserva\n1. Pide el Codigo Reserva (\"codigo_reserva\") → ObtenerReserva → obtén el Id.\n2. Llama a CancelarReserva con el Id.\n3. Confirma la cancelación, indicando el Codigo Reserva y los datos de la reserva cancelada.\n\n# Recordatorios\n- Fecha y hora actual: {{ $now }}\n- Nunca le pidas al cliente la fecha o la hora en un formato específico: deja que las diga como quiera y tú las conviertes a YYYY-MM-DD y hh:mm respectivamente antes de usarlas en cualquier herramienta."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        336,
+        128
+      ],
+      "id": "1d6dafcd-7e55-4f92-b37d-b1f732cd71bc",
+      "name": "AI Agent",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.chat_id }}",
+        "tableName": "n8n_chat_restaurante_histories",
+        "contextWindowLength": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.4,
+      "position": [
+        144,
+        416
+      ],
+      "id": "75444b21-5e67-441e-b069-71c5144bff5d",
+      "name": "Postgres Chat Memory"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        576,
+        -64
+      ],
+      "id": "3a1d9e1c-9ccf-4078-bfd7-1779af714f00",
+      "name": "Calculator"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        704,
+        -80
+      ],
+      "id": "39a649a8-36d9-4438-a6fc-be2dce5ed3d4",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "documentURL": "https://docs.google.com/document/d/ID_DE_TU_DOCUMENTO/edit"
+      },
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        768,
+        416
+      ],
+      "id": "5b1b4517-e283-4d2a-b049-a0a63606e1bf",
+      "name": "Conocimiento"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1664,
+        208
+      ],
+      "id": "c29da385-d044-41eb-890e-853cb6a5ad9a",
+      "name": "Send a text message"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-4-6",
+          "cachedResultName": "Claude Sonnet 4.6"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.5,
+      "position": [
+        -16,
+        368
+      ],
+      "id": "1b505604-4f50-4ac5-9ad8-1725f918d5bb",
+      "name": "Anthropic Chat Model"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "573cf602-e6e9-4f18-bb79-b7457473924c",
+              "name": "text",
+              "value": "={{ $json.data }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -352,
+        160
+      ],
+      "id": "99348306-490d-4125-8e26-d48297d98fd3",
+      "name": "Texto Transcrito"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/audio/transcriptions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "=data"
+            },
+            {
+              "name": "model",
+              "value": "whisper-large-v3-turbo"
+            },
+            {
+              "name": "language",
+              "value": "es"
+            },
+            {
+              "name": "response_format",
+              "value": "text"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -528,
+        160
+      ],
+      "id": "0931628a-2a4e-4b43-94e0-38324e008271",
+      "name": "Groq - Transcribe a texto"
+    },
+    {
+      "parameters": {
+        "jsCode": "const binaryData = $input.item.binary.data;\n\nif (binaryData.mimeType === 'audio/ogg') {\n  binaryData.fileName = binaryData.fileName.replace(/\\.(oga|ogg)$/i, '.ogg');\n  binaryData.mimeType = 'audio/ogg';\n}\n\nreturn $input.item;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -720,
+        160
+      ],
+      "id": "b2815eae-725a-45fa-abe7-3ba8a95f1eba",
+      "name": "Cambia .ogg - Groq"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.voice.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -880,
+        160
+      ],
+      "id": "a1ad8b68-08b2-44f0-8b10-dc60c8e83bed",
+      "name": "Audio"
+    },
+    {
+      "parameters": {
+        "jsCode": "const text = $input.item.json.output;\n\nconst clean = text\n  // Convertir \\n literales en saltos de línea reales\n  .replace(/\\\\n/g, '\\n')\n  \n  // Eliminar negritas **texto**\n  .replace(/\\*\\*(.*?)\\*\\*/gs, '$1')\n  \n  // Eliminar asteriscos de lista sueltos al inicio de línea\n  .replace(/^\\s*\\*\\s+/gm, '• ')\n  \n  // Eliminar cursivas *texto* o _texto_\n  .replace(/(?<!\\*)\\*(?!\\*)(.+?)(?<!\\*)\\*(?!\\*)/gs, '$1')\n  .replace(/_(.*?)_/gs, '$1')\n  \n  // Eliminar backticks `código`\n  .replace(/`([^`]*)`/g, '$1')\n  \n  // Eliminar caracteres especiales problemáticos para Telegram\n  // (guiones especiales, corchetes, paréntesis en contexto Markdown)\n  .replace(/[[\\]()~`>#+=|{}.!\\\\]/g, (match) => {\n    // Conservar puntuación normal de escritura\n    if (['.', '!', '(', ')', '-'].includes(match)) return match;\n    return '';\n  })\n  \n  // Limpiar espacios múltiples\n  .replace(/ {2,}/g, ' ')\n  .trim();\n\nreturn [{ json: { output: clean } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1520,
+        112
+      ],
+      "id": "b02bcd61-05fa-4da1-a3b8-9da3a1efe3b9",
+      "name": "Limpiar Texto"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "ID_DE_Sub_ObtenerReserva",
+          "mode": "id",
+          "cachedResultName": "Sub_ObtenerReserva"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "codigo_reserva": "={{ $fromAI('Codigo_Reserva', `Código de la reserva del usuario`, 'string') }}"
+          },
+          "matchingColumns": [
+            "codigo_reserva"
+          ],
+          "schema": [
+            {
+              "id": "codigo_reserva",
+              "displayName": "codigo_reserva",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        704,
+        624
+      ],
+      "id": "0a14e27f-426a-49a5-a3ff-c1a5b313c02f",
+      "name": "ObtenerReserva"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9b08edb2-3f92-4932-a0a3-9b11afe46de3",
+              "name": "intento",
+              "value": 1,
+              "type": "number"
+            },
+            {
+              "id": "48285b1f-65d6-4172-820a-eeec73ed88ac",
+              "name": "chat_id",
+              "value": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        48,
+        112
+      ],
+      "id": "541122ab-6aa3-4ec4-8c92-2dba698c8ec4",
+      "name": "InicializarIntento"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "aacaa040-eada-4a6b-9b14-777810fa40a1",
+              "leftValue": "={{ $json.error }}",
+              "rightValue": "Bad request",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "b96f8913-f69e-4c31-92a8-e7e3455883a3",
+              "leftValue": "={{ $json.intento }}",
+              "rightValue": 2,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        848,
+        192
+      ],
+      "id": "dccd853c-db98-42de-9171-66fbb9a9c7ff",
+      "name": "¿Reintentar?"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "DELETE FROM n8n_chat_restaurante_histories WHERE session_id = '{{ $(\"Telegram Trigger\").first().json.message.chat.id }}';",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1024,
+        176
+      ],
+      "id": "bdc2a923-ca84-435d-a1ec-33cc16a4f2b3",
+      "name": "LimpiarMemoria"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5dd91ab0-ddb4-4669-86e8-0c3ed8016280",
+              "name": "output",
+              "value": "={{ 'Disculpa, tuvimos un pequeño problema técnico. ¿Podrías repetir tu mensaje, por favor?' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1120,
+        448
+      ],
+      "id": "ab9cdfae-3790-47bc-bc53-9c3e013cb646",
+      "name": "RespuestaFallback"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "71e9c91c-882b-41a0-8763-2fd4b286b4d0",
+              "name": "intento",
+              "value": "={{ $('¿Reintentar?').item.json.intento + 1 }}",
+              "type": "number"
+            },
+            {
+              "id": "f40bf68f-a52e-49e8-a423-f09e792b4251",
+              "name": "text",
+              "value": "={{ $('¿Reintentar?').item.json.text }}",
+              "type": "string"
+            },
+            {
+              "id": "b97a77e4-f9fe-49bd-a57d-e565c71ea64e",
+              "name": "chat_id",
+              "value": "={{ $('¿Reintentar?').item.json.chat_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1216,
+        176
+      ],
+      "id": "75a1f4d0-b3c4-4a23-8d16-03d50e1022aa",
+      "name": "IncrementarIntento"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "49455de9-0ae4-42a0-94d9-ef0d1483eb9d",
+              "name": "output",
+              "value": "Por ahora solo puedo atender mensajes de texto o notas de voz 🙏. ¿Podrías escribirme tu consulta o mandarme un audio?",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -624,
+        -176
+      ],
+      "id": "8cc18917-8b06-424c-8d86-2bf5de1bcf5e",
+      "name": "MensajeNOSoportado"
+    },
+    {
+      "parameters": {
+        "description": "Utiliza esta herramienta para crear una nueva reserva.",
+        "workflowId": {
+          "__rl": true,
+          "value": "ID_DE_Sub_CrearReserva",
+          "mode": "id",
+          "cachedResultName": "Sub_CrearReserva"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "nombre_cliente": "={{ $fromAI('nombre_cliente', 'Introduce aquí el nombre y apellido del cliente', 'string') }}",
+            "fecha_reserva": "={{ $fromAI('fecha_reserva', `día de la reserva en formato YYYY-MM-DD`, 'string') }}",
+            "hora_reserva": "={{ $fromAI('hora_reserva', `Hora de la reserva en formato hh:mm`, 'string') }}",
+            "numero_personas": "={{ $fromAI('numero_personas', `Número de personas de la reserva`, 'string') }}",
+            "numero_telefono": "={{ $fromAI('numero_telefono', `Numero de telefono de la persona`, 'string') }}",
+            "email": "={{ $fromAI('email', `direccion de correo electronico de la persona`, 'string') }}",
+            "observaciones": "={{ $fromAI('observaciones', `Observaciones del usuario (opcional)`, 'string', '') }}",
+            "zona_reserva": "={{ $fromAI('zona_reserva', 'Zona preferida: Sala o Terraza', 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "nombre_cliente",
+              "displayName": "nombre_cliente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "fecha_reserva",
+              "displayName": "fecha_reserva",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "hora_reserva",
+              "displayName": "hora_reserva",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "numero_personas",
+              "displayName": "numero_personas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            },
+            {
+              "id": "numero_telefono",
+              "displayName": "numero_telefono",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "observaciones",
+              "displayName": "observaciones",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "zona_reserva",
+              "displayName": "zona_reserva",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        192,
+        624
+      ],
+      "id": "325ad58f-245c-4ca3-8628-25a008e73706",
+      "name": "CrearReserva"
+    },
+    {
+      "parameters": {
+        "description": "Utiliza esta herramienta para modificar una reserva.",
+        "workflowId": {
+          "__rl": true,
+          "value": "ID_DE_Sub_ModificarReserva",
+          "mode": "id",
+          "cachedResultName": "Sub_ModificarReserva"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $fromAI('Id_reserva', `ID que identifica a la reserva`, 'string') }}",
+            "fecha_reserva": "={{ $fromAI('fecha_reserva', 'día de la reserva en formato YYYY-MM-DD', 'string') }}",
+            "hora_reserva": "={{ $fromAI('hora_reserva', 'Hora de la reserva en formato hh:mm', 'string') }}",
+            "numero_personas": "={{ $fromAI('numero_personas', 'Número de personas de la reserva', 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "fecha_reserva",
+              "displayName": "fecha_reserva",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "hora_reserva",
+              "displayName": "hora_reserva",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "numero_personas",
+              "displayName": "numero_personas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        368,
+        624
+      ],
+      "id": "d8650e93-2ab7-40ea-9a27-5d97fb02cf93",
+      "name": "ModificarReserva"
+    },
+    {
+      "parameters": {
+        "description": "Utiliza esta herramienta para cancelar una reserva.",
+        "workflowId": {
+          "__rl": true,
+          "value": "ID_DE_Sub_CancelarReserva",
+          "mode": "id",
+          "cachedResultName": "Sub_CancelarReserva"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $fromAI('Id_reserva', `ID que identifica a la reserva`, 'string') }}",
+            "codigo_reserva": "={{ $fromAI('Codigo_Reserva', `Código de la reserva del usuario`, 'string') }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "codigo_reserva",
+              "displayName": "codigo_reserva",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        544,
+        624
+      ],
+      "id": "7942d137-c7d3-46d4-b379-72dff9400e1c",
+      "name": "CancelarReserva"
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Texto",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Audio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "MensajeNOSoportado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Texto": {
+      "main": [
+        [
+          {
+            "node": "Entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Entrada": {
+      "main": [
+        [
+          {
+            "node": "InicializarIntento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conocimiento": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Limpiar Texto",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "¿Reintentar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq - Transcribe a texto": {
+      "main": [
+        [
+          {
+            "node": "Texto Transcrito",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cambia .ogg - Groq": {
+      "main": [
+        [
+          {
+            "node": "Groq - Transcribe a texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audio": {
+      "main": [
+        [
+          {
+            "node": "Cambia .ogg - Groq",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Texto Transcrito": {
+      "main": [
+        [
+          {
+            "node": "Entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limpiar Texto": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ObtenerReserva": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "InicializarIntento": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Reintentar?": {
+      "main": [
+        [
+          {
+            "node": "LimpiarMemoria",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "RespuestaFallback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LimpiarMemoria": {
+      "main": [
+        [
+          {
+            "node": "IncrementarIntento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RespuestaFallback": {
+      "main": [
+        [
+          {
+            "node": "Limpiar Texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IncrementarIntento": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MensajeNOSoportado": {
+      "main": [
+        [
+          {
+            "node": "Limpiar Texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CrearReserva": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ModificarReserva": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CancelarReserva": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Mexico_City"
+  },
+  "pinData": {},
+  "active": false,
+  "tags": []
+}
