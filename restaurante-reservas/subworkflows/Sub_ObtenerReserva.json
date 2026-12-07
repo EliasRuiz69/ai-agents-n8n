@@ -1,0 +1,314 @@
+{
+  "name": "Sub_ObtenerReserva",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "codigo_reserva"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -400,
+        16
+      ],
+      "id": "78509cdb-8f06-4b50-9c09-58a4090f591e",
+      "name": "Sub_ObtenerIDReserva_Rest"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "50a25395-1ee1-40fe-863c-f1ca2c6b7b27",
+              "name": "resultado",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "82b4403d-980e-41ce-a785-c4f605f467a2",
+              "name": "cliente",
+              "value": "={{ $json.fields['Cliente'] }}",
+              "type": "string"
+            },
+            {
+              "id": "a7cc43f2-aca8-4697-aa00-4feb933b4414",
+              "name": "fecha",
+              "value": "={{ $json.fields['Fecha'] }}",
+              "type": "string"
+            },
+            {
+              "id": "05944624-65b5-4ecf-8442-05d25ec080a2",
+              "name": "hora",
+              "value": "={{ $json.fields['Hora'] }}",
+              "type": "string"
+            },
+            {
+              "id": "6e95ce3f-b132-4ca2-b9cc-9316e3861bc8",
+              "name": "numero_personas",
+              "value": "={{ $json.fields['Pax'] }}",
+              "type": "number"
+            },
+            {
+              "id": "6bae9883-ccf9-4e75-a09a-643c1fc25667",
+              "name": "telefono",
+              "value": "={{ $json.fields['Telefono'] }}",
+              "type": "string"
+            },
+            {
+              "id": "1671e85f-e940-42eb-827e-95b589339eb7",
+              "name": "email",
+              "value": "={{ $json.fields['Email'] }}",
+              "type": "string"
+            },
+            {
+              "id": "1e8e4878-b726-4a5e-891f-1ac0deb29924",
+              "name": "observaciones",
+              "value": "={{ ($json.fields['Notas'] || 'Ninguna') }}",
+              "type": "string"
+            },
+            {
+              "id": "38470cf2-7009-4310-8a7b-c0a1315305fe",
+              "name": "codigo_reserva",
+              "value": "={{ $json.fields['Codigo Reserva'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        256,
+        -256
+      ],
+      "id": "6c67687c-5b6b-45d0-b0fa-c8a6c228a3e9",
+      "name": "RespuestaOK"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "aac8b946-8d0f-444f-a123-175581b2d517",
+              "name": "resultado",
+              "value": "={{ 'No se pudo obtener la reserva. Pide disculpas al cliente y sugiere verificar de nuevo el código de la reserva.' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        64,
+        144
+      ],
+      "id": "ac036aaa-0e8d-4b9a-9d70-41c975c9ead0",
+      "name": "RespuestaERROR"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        608,
+        -16
+      ],
+      "id": "11dfe71e-ca0d-4662-839a-60ba46fbe24c",
+      "name": "Fin"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "35e6ca52-7094-4bac-b1df-10de3548863b",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        32,
+        -160
+      ],
+      "id": "7346140d-a658-4196-8737-bfbaca2bdcd8",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "50a25395-1ee1-40fe-863c-f1ca2c6b7b27",
+              "name": "resultado",
+              "value": "={{ 'No se encontró ninguna reserva con ese Codigo Reserva. Pide al cliente que revise el código e inténtelo de nuevo, o pregúntale si desea hacer una reserva nueva.' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        256,
+        -32
+      ],
+      "id": "8ebbea6c-04ff-48cd-b811-34f498bd8fd3",
+      "name": "RespuestaNOEncontrado"
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "search",
+        "workspaceId": {
+          "__rl": true,
+          "value": "ID_DE_TU_WORKSPACE",
+          "mode": "id",
+          "cachedResultName": "Workspace"
+        },
+        "projectId": {
+          "__rl": true,
+          "value": "ID_DE_TU_BASE",
+          "mode": "id",
+          "cachedResultName": "Restaurante"
+        },
+        "table": {
+          "__rl": true,
+          "value": "ID_DE_TU_TABLA",
+          "mode": "id",
+          "cachedResultName": "Reservas"
+        },
+        "limit": 1,
+        "options": {
+          "where": "=(Codigo Reserva,eq,{{ $json.codigo_reserva }})"
+        }
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 4,
+      "position": [
+        -192,
+        16
+      ],
+      "id": "9a843c3f-bf89-4cca-961d-373d5e0d4192",
+      "name": "ObtenerIDReserva",
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "onError": "continueErrorOutput"
+    }
+  ],
+  "connections": {
+    "Sub_ObtenerIDReserva_Rest": {
+      "main": [
+        [
+          {
+            "node": "ObtenerIDReserva",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RespuestaOK": {
+      "main": [
+        [
+          {
+            "node": "Fin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RespuestaERROR": {
+      "main": [
+        [
+          {
+            "node": "Fin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "RespuestaOK",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "RespuestaNOEncontrado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RespuestaNOEncontrado": {
+      "main": [
+        [
+          {
+            "node": "Fin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ObtenerIDReserva": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "RespuestaERROR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Mexico_City"
+  },
+  "pinData": {},
+  "active": false,
+  "tags": []
+}

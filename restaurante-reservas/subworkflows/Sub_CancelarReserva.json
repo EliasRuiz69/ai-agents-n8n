@@ -1,0 +1,395 @@
+{
+  "name": "Sub_CancelarReserva",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "id"
+            },
+            {
+              "name": "codigo_reserva"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -336,
+        0
+      ],
+      "id": "1c7ef29e-431c-4b39-86f1-836cb688ce94",
+      "name": "Sub_CancelarReserva_Rest"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "50a25395-1ee1-40fe-863c-f1ca2c6b7b27",
+              "name": "resultado",
+              "value": "Reserva cancelada correctamente\n",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1056,
+        -272
+      ],
+      "id": "7659f108-dc1e-4474-887c-937799f21868",
+      "name": "RespuestaOK"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "aac8b946-8d0f-444f-a123-175581b2d517",
+              "name": "resultado",
+              "value": "={{ 'No se pudo cancelar la reserva por un problema técnico. Pide disculpas al cliente y sugiere intentarlo de nuevo en unos minutos.' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        624,
+        -16
+      ],
+      "id": "5698264a-2a68-4bcf-97e8-dfd5e6df17f3",
+      "name": "RespuestaERROR"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1360,
+        32
+      ],
+      "id": "c8ed5c56-13fb-44de-966b-6eec27b50e9b",
+      "name": "Fin"
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "delete",
+        "workspaceId": {
+          "__rl": true,
+          "value": "ID_DE_TU_WORKSPACE",
+          "mode": "id",
+          "cachedResultName": "Workspace"
+        },
+        "projectId": {
+          "__rl": true,
+          "value": "ID_DE_TU_BASE",
+          "mode": "id",
+          "cachedResultName": "Restaurante"
+        },
+        "table": {
+          "__rl": true,
+          "value": "ID_DE_TU_TABLA",
+          "mode": "id",
+          "cachedResultName": "Reservas"
+        },
+        "id": "={{ $json.id }}"
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 4,
+      "position": [
+        304,
+        -176
+      ],
+      "id": "b9475b1c-2e77-4bb6-b6ea-749a624092fc",
+      "name": "CancelarReserva",
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "workspaceId": {
+          "__rl": true,
+          "value": "ID_DE_TU_WORKSPACE",
+          "mode": "id",
+          "cachedResultName": "Workspace"
+        },
+        "projectId": {
+          "__rl": true,
+          "value": "ID_DE_TU_BASE",
+          "mode": "id",
+          "cachedResultName": "Restaurante"
+        },
+        "table": {
+          "__rl": true,
+          "value": "ID_DE_TU_TABLA",
+          "mode": "id",
+          "cachedResultName": "Reservas"
+        },
+        "id": "={{ $json.id }}"
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 4,
+      "position": [
+        -128,
+        0
+      ],
+      "id": "8f4954eb-9cde-419a-a740-ccd2cae28810",
+      "name": "VerificarReserva",
+      "retryOnFail": true,
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b3f62fbb-4be2-428f-aa72-f582bbc95262",
+              "leftValue": "={{ $json.fields['Codigo Reserva'] }}",
+              "rightValue": "={{ $('Sub_CancelarReserva_Rest').item.json.codigo_reserva }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        80,
+        -96
+      ],
+      "id": "3a8f340b-9f1a-4f43-9d66-e92cb83dd21b",
+      "name": "¿Coincide?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "aac8b946-8d0f-444f-a123-175581b2d517",
+              "name": "resultado",
+              "value": "={{ 'No fue posible verificar que ese Codigo Reserva corresponda a esta reserva. Por seguridad, no se ha cancelado nada. Pide al cliente que confirme bien su Codigo Reserva.' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        304,
+        128
+      ],
+      "id": "8f923eb3-0905-4f2c-adf2-fab6681f4c8b",
+      "name": "RespuestaNOCoincide"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('VerificarReserva').item.json.fields['Email'] }}",
+        "subject": "={{ 'Tu reserva en KA\\'NAAB\\' ha sido cancelada - ' + $('VerificarReserva').item.json.fields['Codigo Reserva'] }}",
+        "emailType": "text",
+        "message": "={{ '¡Hola ' + $('VerificarReserva').item.json.fields['Cliente'] + '!\\n\\nConfirmamos la cancelación de tu reserva:\\n\\nFecha: ' + $('VerificarReserva').item.json.fields['Fecha'] + '\\nHora: ' + $('VerificarReserva').item.json.fields['Hora'] + '\\nCodigo Reserva: ' + $('VerificarReserva').item.json.fields['Codigo Reserva'] + '\\n\\nEsperamos verte pronto en KA\\'NAAB\\'.' }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        624,
+        -288
+      ],
+      "id": "bda58562-82f5-4618-a559-9982eb541434",
+      "name": "EmailCliente",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "sendTo": "notificaciones@tu-negocio.com",
+        "subject": "={{ 'Reserva cancelada: ' + $('VerificarReserva').item.json.fields['Cliente'] + ' - ' + $('VerificarReserva').item.json.fields['Codigo Reserva'] }}",
+        "emailType": "text",
+        "message": "={{ 'Reserva cancelada:\\n\\nCliente: ' + $('VerificarReserva').item.json.fields['Cliente'] + '\\nFecha: ' + $('VerificarReserva').item.json.fields['Fecha'] + '\\nHora: ' + $('VerificarReserva').item.json.fields['Hora'] + '\\nCodigo Reserva: ' + $('VerificarReserva').item.json.fields['Codigo Reserva'] }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        848,
+        -288
+      ],
+      "id": "4f96bf22-913f-4d83-a200-ebae5bed48ba",
+      "name": "EmailRestaurante",
+      "onError": "continueErrorOutput"
+    }
+  ],
+  "connections": {
+    "Sub_CancelarReserva_Rest": {
+      "main": [
+        [
+          {
+            "node": "VerificarReserva",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RespuestaOK": {
+      "main": [
+        [
+          {
+            "node": "Fin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RespuestaERROR": {
+      "main": [
+        [
+          {
+            "node": "Fin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CancelarReserva": {
+      "main": [
+        [
+          {
+            "node": "EmailCliente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "RespuestaERROR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VerificarReserva": {
+      "main": [
+        [
+          {
+            "node": "¿Coincide?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "RespuestaERROR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Coincide?": {
+      "main": [
+        [
+          {
+            "node": "CancelarReserva",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "RespuestaNOCoincide",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RespuestaNOCoincide": {
+      "main": [
+        [
+          {
+            "node": "Fin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "EmailCliente": {
+      "main": [
+        [
+          {
+            "node": "EmailRestaurante",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "EmailRestaurante",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "EmailRestaurante": {
+      "main": [
+        [
+          {
+            "node": "RespuestaOK",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "RespuestaOK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Mexico_City"
+  },
+  "pinData": {},
+  "active": false,
+  "tags": []
+}

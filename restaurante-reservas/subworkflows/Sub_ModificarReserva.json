@@ -1,0 +1,670 @@
+{
+  "name": "Sub_ModificarReserva",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "id"
+            },
+            {
+              "name": "fecha_reserva"
+            },
+            {
+              "name": "hora_reserva"
+            },
+            {
+              "name": "numero_personas",
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -832,
+        -16
+      ],
+      "id": "9a7a2f14-881b-4eca-a64f-6db8b691adcc",
+      "name": "Sub_ModificarReserva_Rest"
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "update",
+        "workspaceId": {
+          "__rl": true,
+          "value": "ID_DE_TU_WORKSPACE",
+          "mode": "id",
+          "cachedResultName": "Workspace"
+        },
+        "projectId": {
+          "__rl": true,
+          "value": "ID_DE_TU_BASE",
+          "mode": "id",
+          "cachedResultName": "Restaurante"
+        },
+        "table": {
+          "__rl": true,
+          "value": "ID_DE_TU_TABLA",
+          "mode": "id",
+          "cachedResultName": "Reservas"
+        },
+        "id": "={{ $('Sub_ModificarReserva_Rest').first().json.id }}",
+        "fieldsMapper": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Fecha": "={{ $('Sub_ModificarReserva_Rest').first().json.fecha_reserva }}",
+            "Hora": "={{ $('Sub_ModificarReserva_Rest').first().json.hora_reserva }}",
+            "Pax": "={{ Number($('Sub_ModificarReserva_Rest').first().json.numero_personas) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Cliente",
+              "displayName": "Cliente",
+              "type": "string",
+              "display": true,
+              "defaultMatch": false,
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "type": "dateTime",
+              "display": true,
+              "defaultMatch": false,
+              "readOnly": false
+            },
+            {
+              "id": "Hora",
+              "displayName": "Hora",
+              "type": "string",
+              "display": true,
+              "defaultMatch": false,
+              "readOnly": false
+            },
+            {
+              "id": "Pax",
+              "displayName": "Pax",
+              "type": "number",
+              "display": true,
+              "defaultMatch": false,
+              "readOnly": false
+            },
+            {
+              "id": "Telefono",
+              "displayName": "Telefono",
+              "type": "string",
+              "display": true,
+              "defaultMatch": false,
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "type": "string",
+              "display": true,
+              "defaultMatch": false,
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Notas",
+              "displayName": "Notas",
+              "type": "string",
+              "display": true,
+              "defaultMatch": false,
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Codigo Reserva",
+              "displayName": "Codigo Reserva",
+              "type": "string",
+              "display": true,
+              "defaultMatch": false,
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Fecha Creacion",
+              "displayName": "Fecha Creacion",
+              "type": "dateTime",
+              "display": true,
+              "defaultMatch": false,
+              "readOnly": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 4,
+      "position": [
+        544,
+        -32
+      ],
+      "id": "fb3ab38a-9ddd-4493-a42a-8b42eab88e6f",
+      "name": "Update a row",
+      "retryOnFail": true,
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "50a25395-1ee1-40fe-863c-f1ca2c6b7b27",
+              "name": "resultado",
+              "value": "={{ ('Su reserva ha sido modificada correctamente. Fecha: ' + $('Update a row').item.json.fields['Fecha'] + '. Hora: ' + $('Update a row').item.json.fields['Hora'] + '. Numero de personas: ' + $('Update a row').item.json.fields['Pax'] + '. Su Codigo Reserva sigue siendo el mismo: ' + $('Update a row').item.json.fields['Codigo Reserva']).trim() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1184,
+        -176
+      ],
+      "id": "7fadb68e-2ea5-4b17-afc5-fc618c7c0abc",
+      "name": "RespuestaOK"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "aac8b946-8d0f-444f-a123-175581b2d517",
+              "name": "resultado",
+              "value": "={{ 'No se pudo modificar la reserva. Es posible que haya un problema técnico o que el identificador ya no sea válido. Pide disculpas al cliente, sugiere verificar el Codigo Reserva e intentarlo de nuevo en unos minutos.' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        768,
+        48
+      ],
+      "id": "ec48570b-6773-4a32-8bf4-c5a7ff5a101c",
+      "name": "RespuestaERROR"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1456,
+        64
+      ],
+      "id": "aaffa08c-8b0b-42f1-b243-5cb1766d4b76",
+      "name": "Fin"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.fields['Email'] }}",
+        "subject": "={{ 'Tu reserva en KA\\'NAAB\\' ha sido modificada - ' + $json.fields['Codigo Reserva'] }}",
+        "emailType": "text",
+        "message": "={{ '¡Hola ' + $json.fields['Cliente'] + '!\\n\\nTu reserva ha sido actualizada con estos nuevos datos:\\n\\nFecha: ' + $json.fields['Fecha'] + '\\nHora: ' + $json.fields['Hora'] + '\\nPersonas: ' + $json.fields['Pax'] + '\\n\\nTu Codigo de Reserva sigue siendo el mismo: ' + $json.fields['Codigo Reserva'] + '\\n\\n¡Te esperamos con gusto!\\nKA\\'NAAB\\'' }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        752,
+        -176
+      ],
+      "id": "34a227b1-25a5-48ac-acbd-85ff4bea817a",
+      "name": "EmailCliente",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "sendTo": "notificaciones@tu-negocio.com",
+        "subject": "={{ 'Reserva modificada: ' + $('Update a row').item.json.fields['Cliente'] + ' - ' + $('Update a row').item.json.fields['Codigo Reserva'] }}",
+        "emailType": "text",
+        "message": "={{ 'Reserva modificada:\\n\\nCliente: ' + $('Update a row').item.json.fields['Cliente'] + '\\nNueva Fecha: ' + $('Update a row').item.json.fields['Fecha'] + '\\nNueva Hora: ' + $('Update a row').item.json.fields['Hora'] + '\\nNuevo número de personas: ' + $('Update a row').item.json.fields['Pax'] + '\\nCodigo Reserva: ' + $('Update a row').item.json.fields['Codigo Reserva'] }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        976,
+        -176
+      ],
+      "id": "48e67c29-9d17-46d7-870a-3ad30c9fc37c",
+      "name": "EmailRestaurante",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "workspaceId": {
+          "__rl": true,
+          "value": "ID_DE_TU_WORKSPACE",
+          "mode": "id",
+          "cachedResultName": "Workspace"
+        },
+        "projectId": {
+          "__rl": true,
+          "value": "ID_DE_TU_BASE",
+          "mode": "id",
+          "cachedResultName": "Restaurante"
+        },
+        "table": {
+          "__rl": true,
+          "value": "ID_DE_TU_TABLA",
+          "mode": "id",
+          "cachedResultName": "Reservas"
+        },
+        "id": "={{ $json.id }}"
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 4,
+      "position": [
+        -640,
+        -16
+      ],
+      "id": "8495e1bd-e19e-46e3-82de-adebb63b4936",
+      "name": "ObtenerReservaActual",
+      "retryOnFail": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "search",
+        "workspaceId": {
+          "__rl": true,
+          "value": "ID_DE_TU_WORKSPACE",
+          "mode": "id",
+          "cachedResultName": "Workspace"
+        },
+        "projectId": {
+          "__rl": true,
+          "value": "ID_DE_TU_BASE",
+          "mode": "id",
+          "cachedResultName": "Restaurante"
+        },
+        "table": {
+          "__rl": true,
+          "value": "ID_DE_TU_TABLA",
+          "mode": "id",
+          "cachedResultName": "Reservas"
+        },
+        "returnAll": true,
+        "options": {
+          "where": "=(Fecha,eq,exactDate,{{ $('Sub_ModificarReserva_Rest').first().json.fecha_reserva }})~and(Zona,eq,{{ $json.fields['Zona'] }})"
+        }
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "9224b663-c2f5-4ca6-a73e-75b6cf5362fc",
+      "name": "VerificarAforo",
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const trigger = $('Sub_ModificarReserva_Rest').first().json;\nconst reservaActual = $('ObtenerReservaActual').first().json;\n\nconst idPropio = trigger.id;\nconst horaNueva = trigger.hora_reserva;\nconst paxNueva = Number(trigger.numero_personas);\nconst zona = reservaActual.fields['Zona'];\n\nconst capacidad = { \"Sala\": 30, \"Terraza\": 15 };\n\nfunction aMinutos(hhmm) {\n  const [h, m] = hhmm.split(':').map(Number);\n  return h * 60 + m;\n}\n\nconst minNueva = aMinutos(horaNueva);\nconst ventana = 120;\n\nconst items = $input.all();\nlet ocupacionActual = 0;\nfor (const item of items) {\n  const f = item.json.fields;\n  if (!f || !f['Hora']) continue;\n  if (String(item.json.id) === String(idPropio)) continue; // excluye la propia reserva\n  const minExistente = aMinutos(f['Hora']);\n  if (Math.abs(minExistente - minNueva) <= ventana) {\n    ocupacionActual += Number(f['Pax']) || 0;\n  }\n}\n\nconst capacidadZona = capacidad[zona] || 0;\nconst disponible = (ocupacionActual + paxNueva) <= capacidadZona;\n\nreturn [{ json: { disponible, ocupacion_actual: ocupacionActual, capacidad_zona: capacidadZona, zona } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        176,
+        16
+      ],
+      "id": "014921af-d7b7-4048-8925-d0459776d57a",
+      "name": "CalcularAforo"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "973fbbe9-a3d7-4a61-b33b-1cec64074789",
+              "leftValue": "={{ $json.disponible }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        336,
+        128
+      ],
+      "id": "1b031a80-6516-4b2d-b7dd-ffdcbd248dd3",
+      "name": "¿HayLugar?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "14bda7b8-4c27-41a5-a7d8-18f25726ec9d",
+              "name": "resultado",
+              "value": "={{ 'Lo sentimos, no tenemos disponibilidad en la zona ' + $json.zona + ' para esa nueva fecha y hora. Pregunta al cliente si desea otro horario, otra fecha, o mantener la reserva como está.' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        544,
+        256
+      ],
+      "id": "5adbc43d-eaf0-43aa-9ce2-5d5c6eb7c69f",
+      "name": "RespuestaSinDisponibilidad"
+    },
+    {
+      "parameters": {
+        "jsCode": "const reserva = $input.item.json;\nconst trigger = $('Sub_ModificarReserva_Rest').first().json;\n\nconst fechaActual = new Date(`${reserva.fields['Fecha']}T${reserva.fields['Hora']}`);\nconst fechaNueva = new Date(`${trigger.fecha_reserva}T${trigger.hora_reserva}`);\nconst ahora = new Date();\n\nlet fecha_invalida = false;\nlet motivo = '';\n\nif (fechaActual < ahora) {\n  fecha_invalida = true;\n  motivo = 'La reserva original ya pasó, por lo que no se puede modificar. Si lo desea, con gusto le ayudo a crear una reserva nueva.';\n} else if (fechaNueva < ahora) {\n  fecha_invalida = true;\n  motivo = 'La nueva fecha y hora que indicó ya pasaron. Pídale que confirme una fecha y hora futuras.';\n}\n\nreturn [{ json: { ...reserva, fecha_invalida, motivo_fecha_invalida: motivo } }];;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -432,
+        -16
+      ],
+      "id": "95822388-50f2-462a-93e4-402e7126a209",
+      "name": "VerificarFechaPasada"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d80b6c3c-9be0-451d-82e4-f293b91c0c7c",
+              "leftValue": "={{ $json.fecha_invalida }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -256,
+        -16
+      ],
+      "id": "1a4da70e-99ae-4454-8283-7ad45a05279e",
+      "name": "¿FechaPasada?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "76e2e1ad-5793-4b1b-993e-5a8cb7fe5e18",
+              "name": "resultado",
+              "value": "={{ $json.motivo_fecha_invalida }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        48,
+        448
+      ],
+      "id": "5472a42b-2123-425f-845e-0477b39e49c5",
+      "name": "RespuestaFechaPasada"
+    }
+  ],
+  "connections": {
+    "Sub_ModificarReserva_Rest": {
+      "main": [
+        [
+          {
+            "node": "ObtenerReservaActual",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a row": {
+      "main": [
+        [
+          {
+            "node": "EmailCliente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "RespuestaERROR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RespuestaOK": {
+      "main": [
+        [
+          {
+            "node": "Fin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RespuestaERROR": {
+      "main": [
+        [
+          {
+            "node": "Fin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "EmailCliente": {
+      "main": [
+        [
+          {
+            "node": "EmailRestaurante",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "EmailRestaurante",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "EmailRestaurante": {
+      "main": [
+        [
+          {
+            "node": "RespuestaOK",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "RespuestaOK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ObtenerReservaActual": {
+      "main": [
+        [
+          {
+            "node": "VerificarFechaPasada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VerificarAforo": {
+      "main": [
+        [
+          {
+            "node": "CalcularAforo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CalcularAforo": {
+      "main": [
+        [
+          {
+            "node": "¿HayLugar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿HayLugar?": {
+      "main": [
+        [
+          {
+            "node": "Update a row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "RespuestaSinDisponibilidad",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RespuestaSinDisponibilidad": {
+      "main": [
+        [
+          {
+            "node": "Fin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VerificarFechaPasada": {
+      "main": [
+        [
+          {
+            "node": "¿FechaPasada?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿FechaPasada?": {
+      "main": [
+        [
+          {
+            "node": "RespuestaFechaPasada",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "VerificarAforo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RespuestaFechaPasada": {
+      "main": [
+        [
+          {
+            "node": "Fin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Mexico_City"
+  },
+  "pinData": {},
+  "active": false,
+  "tags": []
+}
