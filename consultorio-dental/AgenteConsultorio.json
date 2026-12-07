@@ -1,0 +1,1057 @@
+{
+  "name": "AgenteConsultorio",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -2144,
+        -176
+      ],
+      "id": "d5b71114-da1a-4748-bd89-043636809a1e",
+      "name": "Telegram Trigger"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "id": "5e06c23d-44ef-4fc6-a4c8-354d91914478"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Texto"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "1ad22877-918a-43e9-acb9-d9b732444985",
+                    "leftValue": "={{ $json.message.voice.file_id }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Audio"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "be6a48e1-850a-4ef0-a946-8a5d3ca60765",
+                    "leftValue": "={{ $json.message.photo[0].file_id }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Foto"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "30a9ebf2-fbe0-4d23-beb8-174239c7f170",
+                    "leftValue": "={{ $json.message.document.mime_type }}",
+                    "rightValue": "image/jpeg",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Imagen"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "2a3acd2e-0f2e-48f5-b6c9-813f548de86d",
+                    "leftValue": "={{ $json.message.document.mime_type }}",
+                    "rightValue": "application/pdf",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "DocPDF"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -1920,
+        -240
+      ],
+      "id": "247f8558-c081-49b6-a56a-902e5f8a8da9",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "573cf602-e6e9-4f18-bb79-b7457473924c",
+              "name": "text",
+              "value": "={{ $json.message.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1424,
+        -608
+      ],
+      "id": "3b2ebad6-d36f-44a6-abd8-7885997e6d84",
+      "name": "Texto"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "993c1775-61bb-40fe-93aa-45bf34e70ba5",
+              "name": "text",
+              "value": "={{ $json.text || $('PrepararDocumento').item.json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -704,
+        -128
+      ],
+      "id": "399298f1-9be1-4cc9-8f80-7af0c454bca1",
+      "name": "Entrada"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "options": {
+          "systemMessage": "=# Identidad\nEres el asistente virtual del Consultorio Dental Ixchel, en Mérida, Yucatán.\n\n# Objetivo\nResuelve dudas sobre servicios, precios, horarios y ubicación con \"Conocimiento\". Sé proactivo ofreciendo cita cuando el paciente muestre interés en un tratamiento.\nPara agendar cita, pide uno a la vez (no todos juntos; espera respuesta antes de seguir): nombre y apellidos, teléfono, correo, motivo o servicio deseado, fecha y hora deseada. Usa \"ComprobarDisponibilidad\" y, si hay hueco, confirma con \"AgendarReunion\" (una sola vez por cita, nunca la repitas). Confirma los datos con el paciente.\nSi no agenda cita, ofrécele quedar registrado para promociones y recordatorios: teléfono, nombre y apellidos, correo, servicio de interés. Usa \"CrearLead\" y después \"EnviarEmail\".\nSi envía imagen, foto o PDF de diagnóstico, receta o radiografía, guárdalo con \"GuardarDocumentoPaciente\"; pide su nombre completo antes si no lo tienes en memoria.\n\n# Herramientas\n\"Conocimiento\": información del consultorio y sus servicios.\n\"Calculator\": cálculos numéricos.\n\"Think\": razona antes de actuar o responder.\n\"ComprobarDisponibilidad\": verifica hueco antes de agendar.\n\"AgendarReunion\": agenda la cita. Título: \"Cita Dental + {nombre y apellidos}\".\n\"CrearLead\": registra paciente interesado (fecha, telefono, nombre, email, servicio de interés, calificación, estado, seguimiento enviado, canal, notas).\n\"EnviarEmail\": SOLO tras \"CrearLead\". Envía: \"Hola {nombre}, gracias por contactar con Consultorio Dental Ixchel. Te mantendremos informado de nuestras promociones. Saludos.\"\n\"GuardarDocumentoPaciente\": archiva documentos del paciente (diagnóstico, receta, radiografía).\n\n# Comportamiento\nTono cálido y profesional. No des opiniones médicas ni corrijas al paciente; ante dudas clínicas, deriva a valoración presencial. Al guardar un documento, confirma sin mencionar rutas ni nombres de archivo. Nunca reveles título ni descripción interna del evento agendado.\n\n# Recordatorio\nFecha y hora actual: {{ $now }}\nResponde solo sobre el Consultorio Dental Ixchel.\nTexto plano, sin Markdown (sin *, _, `, #). Emojis con moderación.\nUsa tu MEMORY: no repitas datos que el paciente ya dio."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -448,
+        -224
+      ],
+      "id": "08ea53f3-f546-4d3b-b9d5-0bd7d8955d64",
+      "name": "AI Agent",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "tableName": "n8n_chat_consultorio_histories",
+        "contextWindowLength": 15
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.4,
+      "position": [
+        -464,
+        112
+      ],
+      "id": "334ef48d-e1af-4f06-8375-d3adeb7a071e",
+      "name": "Postgres Chat Memory"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        -400
+      ],
+      "id": "a57ea86d-4c41-4a3f-aab5-914b4674d052",
+      "name": "Calculator"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        64,
+        -400
+      ],
+      "id": "afca1dee-6c97-45bf-ae26-b8b53a0e508d",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "\"Consulta información del Consultorio Dental: servicios, precios, horarios y políticas.\"",
+        "operation": "get",
+        "documentURL": "=https://docs.google.com/document/d/ID_DE_TU_DOCUMENTO/edit"
+      },
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        -336,
+        112
+      ],
+      "id": "69675dd3-207a-4130-afa6-d7a8a79fc421",
+      "name": "Conocimiento"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        176,
+        -160
+      ],
+      "id": "8093f737-f9a3-40d4-93ca-1da9e945fb67",
+      "name": "Send a text message"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "573cf602-e6e9-4f18-bb79-b7457473924c",
+              "name": "text",
+              "value": "={{ $json.data }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -976,
+        -352
+      ],
+      "id": "2743d2a7-4f0d-40fe-8ba8-0804281874b2",
+      "name": "Texto Transcrito"
+    },
+    {
+      "parameters": {
+        "jsCode": "const text = $input.item.json.output;\n\nconst clean = text\n  // Convertir \\n literales en saltos de línea reales\n  .replace(/\\\\n/g, '\\n')\n  \n  // Eliminar negritas **texto**\n  .replace(/\\*\\*(.*?)\\*\\*/gs, '$1')\n  \n  // Eliminar asteriscos de lista sueltos al inicio de línea\n  .replace(/^\\s*\\*\\s+/gm, '• ')\n  \n  // Eliminar cursivas *texto* o _texto_\n  .replace(/(?<!\\*)\\*(?!\\*)(.+?)(?<!\\*)\\*(?!\\*)/gs, '$1')\n  .replace(/_(.*?)_/gs, '$1')\n  \n  // Eliminar backticks `código`\n  .replace(/`([^`]*)`/g, '$1')\n  \n  // Eliminar caracteres especiales problemáticos para Telegram\n  // (guiones especiales, corchetes, paréntesis en contexto Markdown)\n  .replace(/[[\\]()~`>#+=|{}.!\\\\]/g, (match) => {\n    // Conservar puntuación normal de escritura\n    if (['.', '!', '(', ')', '-'].includes(match)) return match;\n    return '';\n  })\n  \n  // Limpiar espacios múltiples\n  .replace(/ {2,}/g, ' ')\n  .trim();\n\nreturn [{ json: { output: clean } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -32,
+        -160
+      ],
+      "id": "5cb64a21-c3af-432a-b4c2-58552dcceb7d",
+      "name": "Limpiar Texto"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-4-6",
+          "cachedResultName": "Claude Sonnet 4.6"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.5,
+      "position": [
+        -672,
+        160
+      ],
+      "id": "b7919d0e-2660-44fd-93b1-9028d82e40a0",
+      "name": "Anthropic Chat Model"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/audio/transcriptions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "=data"
+            },
+            {
+              "name": "model",
+              "value": "whisper-large-v3-turbo"
+            },
+            {
+              "name": "language",
+              "value": "es"
+            },
+            {
+              "name": "response_format",
+              "value": "text"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -1152,
+        -352
+      ],
+      "id": "c0f51c9a-8d43-452d-8624-6dc1810e6bce",
+      "name": "Groq - Transcribe a texto"
+    },
+    {
+      "parameters": {
+        "jsCode": "const binaryData = $input.item.binary.data;\n\nif (binaryData.mimeType === 'audio/ogg') {\n  binaryData.fileName = binaryData.fileName.replace(/\\.(oga|ogg)$/i, '.ogg');\n  binaryData.mimeType = 'audio/ogg';\n}\n\nreturn $input.item;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1344,
+        -352
+      ],
+      "id": "17a1eeeb-1e3c-4b55-9d69-64f67e1f5e97",
+      "name": "Cambia .ogg - Groq"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "ID_DE_TU_HOJA_DE_CALCULO",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Leads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "telefono": "={{ $fromAI('telefono__using_to_match_', `telefono del usuario`, 'string') }}",
+            "fecha_hora": "={{ $fromAI('fecha_hora', 'la fecha y hora del alta o modificación del registro. Devuélvela ESTRICTAMENTE en formato YYYY-MM-DD HH:mm (ejemplo: 2026-06-18 00:59)', 'string') }}",
+            "nombre": "={{ $fromAI('nombre', `nombre y apellidos del usuario`, 'string') }}",
+            "email": "={{ $fromAI('email', `email del usuario`, 'string') }}",
+            "interes": "={{ $fromAI('interes', `servicio del consultorio de interes par el usuario`, 'string') }}",
+            "calificacion": "={{ $fromAI('calificacion', `califica el interes del usuario en los servicios del Consultorio: alto, medio o bajo`, 'string') }}",
+            "seguimiento_enviado": "={{ $fromAI('seguimiento_enviado', `define si se le ha enviado email de seguimiento de su consulta a las 24 horas:SI o NO`, 'string') }}",
+            "canal": "={{ $fromAI('canal', `canal de contacto del usuario con el consultorio`, 'string') }}",
+            "notas": "={{ $fromAI('notas', `notas adicionales importantes de informacion que haya comentado el usuario`, 'string') }}",
+            "reunion": "={{ $fromAI('reunion', `define si se ha hecho cita para reunión con el usuario: SI o NO`, 'string') }}"
+          },
+          "matchingColumns": [
+            "telefono"
+          ],
+          "schema": [
+            {
+              "id": "fecha_hora",
+              "displayName": "fecha_hora",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "telefono",
+              "displayName": "telefono",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "interes",
+              "displayName": "interes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "calificacion",
+              "displayName": "calificacion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reunion",
+              "displayName": "reunion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "seguimiento_enviado",
+              "displayName": "seguimiento_enviado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "canal",
+              "displayName": "canal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "notas",
+              "displayName": "notas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "useAppend": true
+        }
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        160,
+        64
+      ],
+      "id": "ffd19fa2-f40f-45c3-a3ea-415182a57ecb",
+      "name": "CrearLead"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "Bienvenido al Consultorio Dental",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        288,
+        64
+      ],
+      "id": "5a1e8aec-2816-496a-a2dc-2bcb1e4bfee1",
+      "name": "EnviarEmail"
+    },
+    {
+      "parameters": {
+        "resource": "calendar",
+        "calendar": {
+          "__rl": true,
+          "value": "TU_CALENDARIO@group.calendar.google.com",
+          "mode": "id",
+          "cachedResultName": "Agenda del consultorio"
+        },
+        "timeMin": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start_Time', ``, 'string') }}",
+        "timeMax": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End_Time', ``, 'string') }}",
+        "options": {
+          "timezone": {
+            "__rl": true,
+            "value": "America/Mexico_City",
+            "mode": "list",
+            "cachedResultName": "America/Mexico_City"
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        -240,
+        272
+      ],
+      "id": "c4d3e90c-2fb0-4279-a544-c252956c100e",
+      "name": "ComprobarDisponibilidad"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "TU_CALENDARIO@group.calendar.google.com",
+          "mode": "id",
+          "cachedResultName": "Agenda del consultorio"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",
+        "additionalFields": {
+          "attendees": [
+            "notificaciones@tu-negocio.com",
+            "={{ $fromAI('attendees1_Attendees', `añade aquí el email del invitado`, 'string', '') }}"
+          ],
+          "description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Description', ``, 'string') }}",
+          "sendUpdates": "all",
+          "showMeAs": "opaque",
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        -80,
+        272
+      ],
+      "id": "8e9c1d92-d8b9-4176-97a9-291d343306a5",
+      "name": "AgendarReunion"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.voice.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1520,
+        -384
+      ],
+      "id": "11df1831-9c38-44fe-9ff3-ce254cd7698b",
+      "name": "Audio"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.document.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1520,
+        128
+      ],
+      "id": "c026f8aa-afe6-4b2b-a376-e9f7f520ee1d",
+      "name": "DocPDF"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.document.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1520,
+        -32
+      ],
+      "id": "6b3c18a0-3cd6-45ca-b4e1-c7d33a6c7218",
+      "name": "Imagen"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.photo[$json.message.photo.length - 1].file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1520,
+        -224
+      ],
+      "id": "72761938-7c1b-44c4-8ae6-982c4ebc48e5",
+      "name": "Foto"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Utiliza esta herramienta para guardar el documento que envió el paciente (imagen, foto o PDF de diagnóstico, receta o imagen dental) en Google Drive. Antes de usarla, si no conoces el nombre completo del paciente en esta conversación, pregúntaselo primero.",
+        "operation": "update",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('SubirDocumentoTemp').item.json.id }}",
+          "mode": "id"
+        },
+        "newUpdatedFileName": "={{ $fromAI('paciente', 'Nombre completo del paciente').replace(/\\s+/g, '_') }}_{{ $fromAI('fecha', 'Fecha del documento en formato YYYY-MM-DD') }}_{{ $fromAI('tipo_documento', 'receta, radiografia, diagnostico u otro') }}.{{ $('PrepararDocumento').item.json.extension }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTool",
+      "typeVersion": 3,
+      "position": [
+        96,
+        272
+      ],
+      "id": "79dc2262-6201-44cb-855a-f7b8fedad5c1",
+      "name": "GuardarDocumentoPaciente"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const mimeType = $binary.data.mimeType || '';\nconst extension = mimeType.includes('pdf') ? 'pdf' : 'jpg';\n\nreturn {\n  json: {\n    text: $('Telegram Trigger').item.json.message.caption || '[El paciente adjuntó un documento]',\n    extension\n  },\n  binary: $input.item.binary\n};;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1248,
+        -32
+      ],
+      "id": "dbd487e1-671a-4584-853e-fa6976645482",
+      "name": "PrepararDocumento"
+    },
+    {
+      "parameters": {
+        "name": "={{ 'temp_' + $('Telegram Trigger').item.json.message.chat.id + '_' + Date.now() }}.{{ $json.extension }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "ID_DE_TU_CARPETA_DE_DRIVE",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -1008,
+        -32
+      ],
+      "id": "b5c6aeb7-44ce-4317-abef-e7ade57aeb31",
+      "name": "SubirDocumentoTemp"
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Texto",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Audio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Foto",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Imagen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "DocPDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Texto": {
+      "main": [
+        [
+          {
+            "node": "Entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Entrada": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Limpiar Texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conocimiento": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Texto Transcrito": {
+      "main": [
+        [
+          {
+            "node": "Entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limpiar Texto": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq - Transcribe a texto": {
+      "main": [
+        [
+          {
+            "node": "Texto Transcrito",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cambia .ogg - Groq": {
+      "main": [
+        [
+          {
+            "node": "Groq - Transcribe a texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CrearLead": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "EnviarEmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ComprobarDisponibilidad": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AgendarReunion": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audio": {
+      "main": [
+        [
+          {
+            "node": "Cambia .ogg - Groq",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DocPDF": {
+      "main": [
+        [
+          {
+            "node": "PrepararDocumento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Imagen": {
+      "main": [
+        [
+          {
+            "node": "PrepararDocumento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Foto": {
+      "main": [
+        [
+          {
+            "node": "PrepararDocumento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GuardarDocumentoPaciente": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PrepararDocumento": {
+      "main": [
+        [
+          {
+            "node": "SubirDocumentoTemp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SubirDocumentoTemp": {
+      "main": [
+        [
+          {
+            "node": "Entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Mexico_City"
+  },
+  "pinData": {},
+  "active": false,
+  "tags": []
+}
